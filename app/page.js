@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const menus = [
   {
@@ -48,6 +48,15 @@ const menus = [
     icon: 'order',
     action: 'Buka Menu Jadwal Order',
     href: '/jadwal-order-apd'
+  },
+  {
+    title: 'Sidak Internal 5R',
+    subtitle: 'Sistem Sidak Internal 5R',
+    description: 'Monitoring dan pengelolaan pelaksanaan sidak internal 5R.',
+    badge: '5R',
+    icon: 'five-r',
+    action: 'Buka Menu Sidak Internal 5R',
+    href: 'https://sidakinternal5r.estatepg1.online/masuk'
   }
 ];
 
@@ -95,6 +104,18 @@ function Icon({ type }) {
     );
   }
 
+  if (type === 'five-r') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="5.5" r="2" />
+        <circle cx="18" cy="9.5" r="2" />
+        <circle cx="15.5" cy="16.5" r="2" />
+        <circle cx="8.5" cy="16.5" r="2" />
+        <circle cx="6" cy="9.5" r="2" />
+      </svg>
+    );
+  }
+
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M6 3h12v18H6z" />
@@ -120,6 +141,42 @@ export default function Home() {
     'Membuka Sistem Inspeksi K3...'
   );
 
+  useEffect(() => {
+    let loadingTimeout;
+
+    const showReturnLoading = () => {
+      setLoadingTitle('Memuat Portal Dashboard K3...');
+      setLoading(true);
+      window.clearTimeout(loadingTimeout);
+      loadingTimeout = window.setTimeout(() => setLoading(false), 900);
+    };
+
+    const navigationEntry = window.performance.getEntriesByType('navigation')[0];
+    if (navigationEntry && navigationEntry.type === 'back_forward') {
+      showReturnLoading();
+    }
+
+    const handlePageShow = (event) => {
+      if (event.persisted) {
+        showReturnLoading();
+      }
+    };
+
+    const handlePageHide = () => {
+      window.clearTimeout(loadingTimeout);
+      setLoadingTitle('Memuat Portal Dashboard K3...');
+      setLoading(true);
+    };
+
+    window.addEventListener('pageshow', handlePageShow);
+    window.addEventListener('pagehide', handlePageHide);
+
+    return () => {
+      window.removeEventListener('pageshow', handlePageShow);
+      window.removeEventListener('pagehide', handlePageHide);
+      window.clearTimeout(loadingTimeout);
+    };
+  }, []);
 
   const go = (href) => {
     const isInspection =
@@ -128,11 +185,16 @@ export default function Home() {
     const isAccident =
       href === 'https://rekapkecelakaankerja.estatepg1.online/';
 
-    if (isInspection || isAccident) {
+    const isFiveR =
+      href === 'https://sidakinternal5r.estatepg1.online/masuk';
+
+    if (isInspection || isAccident || isFiveR) {
       setLoadingTitle(
         isInspection
           ? 'Membuka Sistem Inspeksi K3...'
-          : 'Membuka Sistem Rekap Data Kecelakaan...'
+          : isAccident
+            ? 'Membuka Sistem Rekap Data Kecelakaan...'
+            : 'Membuka Sistem Sidak Internal 5R...'
       );
 
       setLoading(true);
@@ -187,6 +249,17 @@ export default function Home() {
               </div>
             </div>
           </div>
+
+          <a
+            className="portal-main-button"
+            href="https://estatepg1.online/"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" />
+            </svg>
+            Portal Utama
+          </a>
         </header>
 
         <section className="hero">
